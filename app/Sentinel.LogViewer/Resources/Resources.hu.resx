@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>Az alkalmazás bezárásakor a bejegyzéseket vagy könyvjelzőket tartalmazó lapok mentésre kerülnek. A következő indításkor rákérdez, hogy visszaállítsa-e őket. Kikapcsolva semmi sem mentődik automatikusan.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Megjelenítés az Intézőben</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Társítás</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Másik alkalmazás választása</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>Nem sikerült megnyitni: {0}: {1}</value>
+  </data>
 </root>

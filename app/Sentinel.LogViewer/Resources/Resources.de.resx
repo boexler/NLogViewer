@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>Beim Beenden der Anwendung werden die Tabs gespeichert, die Einträge oder Lesezeichen enthalten. Beim nächsten Start wird gefragt, ob sie wiederhergestellt werden sollen. Ist die Einstellung aus, wird nichts automatisch gespeichert.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Im Explorer anzeigen</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Öffnen mit</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Andere App auswählen</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>{0} konnte nicht geöffnet werden: {1}</value>
+  </data>
 </root>

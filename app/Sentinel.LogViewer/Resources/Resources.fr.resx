@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>À la fermeture de l'application, les onglets qui contiennent des entrées ou des signets sont enregistrés. Au prochain démarrage, on demande s'il faut les restaurer. Désactivé, rien n'est enregistré automatiquement.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Afficher dans l'Explorateur</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Ouvrir avec</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Choisir une autre application</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>Impossible d'ouvrir {0} : {1}</value>
+  </data>
 </root>

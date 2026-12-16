@@ -31,6 +31,7 @@ public static class SessionTabs
 				RestartBehavior = tab.RestartBehavior.ToString(),
 				TakesOverFilters = tab.TakesOverFilters,
 				Filters = tab.FilterState?.Clone(),
+				Files = tab.SourceFiles.ToList(),
 				Columns = tab.ColumnKeys.ToList(),
 				FileTimeZone = tab.FileTimeZone?.Id,
 				DisplayTimeZone = tab.DisplayTimeZone?.Id,
@@ -78,6 +79,10 @@ public static class SessionTabs
 			FileTimeZone = Zone(saved.FileTimeZone),
 			DisplayTimeZone = Zone(saved.DisplayTimeZone)
 		};
+
+		// A session can come from somebody else: a blank path would not survive being made a full one.
+		foreach (var file in saved.Files.Where(file => !string.IsNullOrWhiteSpace(file)))
+			tab.AddSourceFile(file);
 
 		if (saved.Columns.Count > 0)
 			tab.ColumnKeys = Wpf.LogColumns.Normalize(saved.Columns);

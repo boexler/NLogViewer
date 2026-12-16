@@ -59,7 +59,7 @@
                 <Setter Property="FontSize" Value="11"/>
             </Style>
             <!-- Tab context menu; the TabItem's Tag holds the MainViewModel -->
-            <ContextMenu x:Key="TabContextMenu" x:Shared="False">
+            <ContextMenu x:Key="TabContextMenu" x:Shared="False" Opened="TabContextMenu_Opened">
                 <!-- A file has no key to keep a pin by, so only the tab of an application can be pinned -->
                 <MenuItem Header="{helpers:Resource Key=Tab_Pin, DefaultValue=Pin tab}"
                           Visibility="{Binding ShowPin, Converter={StaticResource ThemeBoolToVisibility}}"
@@ -89,6 +89,8 @@
                 <MenuItem Header="{helpers:Resource Key=Tab_ResetSorting, DefaultValue=Reset column sorting}"
                           Command="{Binding PlacementTarget.Tag.ResetSortCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                           CommandParameter="{Binding}"/>
+                <!-- The entries for the files of the tab are put here each time the menu opens -->
+                <Separator Tag="FileEntries" Visibility="Collapsed"/>
                 <!-- A file has no sender and no restart, so what belongs to an application is only shown for a tab of logs from the network -->
                 <Separator Visibility="{Binding IsLive, Converter={StaticResource ThemeBoolToVisibility}}"/>
                 <MenuItem Header="{helpers:Resource Key=Tab_TakeOverFilters, DefaultValue=Take over the filters into new tabs of this application}"
@@ -429,7 +431,7 @@
                                 </Style>
                             </Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding Header}" />
+                        <TextBlock Text="{Binding Header}" ToolTip="{Binding SourceFilesText}" />
                         <TextBlock Text=" (" 
                                    Margin="2,0,0,0"/>
                         <TextBlock Text="{Binding LogCount}" 

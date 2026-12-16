@@ -1582,4 +1582,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>When the application closes, the tabs that hold entries or bookmarks are saved. At the next start you are asked whether to restore them. Switched off, nothing is saved automatically.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Show in Explorer</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Open with</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Choose another app</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>Could not open {0}: {1}</value>
+  </data>
 </root>

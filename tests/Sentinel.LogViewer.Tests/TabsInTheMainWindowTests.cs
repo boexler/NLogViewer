@@ -1178,6 +1178,57 @@ public sealed class TabsInTheMainWindowTests : IDisposable
 	}
 
 	[Fact]
+	public void TheMenuOfATab_HasTheEntriesForItsFiles_OnceHoweverOftenItOpens_AndNotForAFileThatIsGone()
+	{
+		_context.RunOnSta(() =>
+		{
+			using var session = Start();
+			var present = System.IO.Path.Combine(_environment.Directory, "present.log");
+			System.IO.File.WriteAllText(present, "entry");
+			var gone = System.IO.Path.Combine(_environment.Directory, "gone.log");
+			var tab = new LogTabViewModel { Header = "files", TargetName = "FileImport_menu" };
+			session.ViewModel.LogTabs.Add(tab);
+			session.ViewModel.SelectedTab = tab;
+			WpfTestHelper.Settle();
+			var tabItem = Descendants<TabItem>(session.Window).First(item => ReferenceEquals(item.DataContext, tab));
+			var arrow = Descendants<Button>(tabItem).First(button => Equals(button.ToolTip, "Tab menu"));
+
+			List<MenuItem> EntriesAfterOpening()
+			{
+				arrow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+				WpfTestHelper.Settle();
+				var entries = tabItem.ContextMenu!.Items.OfType<MenuItem>().Where(item => Equals(item.Tag, "FileEntry")).ToList();
+				tabItem.ContextMenu.IsOpen = false;
+				for (var i = 0; i < 5; i++)
+				{
+					Thread.Sleep(60);
+					WpfTestHelper.Settle();
+				}
+
+				return entries;
+			}
+
+			Assert.Empty(EntriesAfterOpening());
+
+			tab.AddSourceFile(gone);
+			var forOneGone = EntriesAfterOpening();
+			Assert.Equal(new[] { "Show in Explorer", "Open with" }, forOneGone.Select(item => item.Header?.ToString()));
+			Assert.All(forOneGone, item => Assert.False(item.IsEnabled));
+
+			tab.AddSourceFile(present);
+			var forTwo = EntriesAfterOpening();
+			Assert.Equal(2, forTwo.Count);
+			Assert.All(forTwo, item => Assert.Equal(new[] { (gone, false), (present, true) },
+				item.Items.OfType<MenuItem>().Select(file => ((string)file.ToolTip, file.IsEnabled))));
+
+			// A network path is offered without asking the server whether the file is there.
+			tab.SourceFiles.Clear();
+			tab.AddSourceFile(@"\\no-such-server\share\remote.log");
+			Assert.All(EntriesAfterOpening(), item => Assert.True(item.IsEnabled));
+		});
+	}
+
+	[Fact]
 	public void APinnedTab_StandsFirst_ShowsAPinInsteadOfTheCloseButton_AndAnApplicationThatSendsAgainOpensItsTabInThePinnedGroup()
 	{
 		_context.RunOnSta(() =>
