@@ -264,6 +264,9 @@ namespace Sentinel.LogViewer.Services
         /// <summary>Whether closing the application saves the tabs that hold entries or bookmarks, and the next start offers to restore them.</summary>
         public bool KeepTabsAcrossRestarts { get; set; } = false;
 
+        /// <summary>Whether a tab of a text file that is opened from now on adds new lines of the file by itself.</summary>
+        public bool ReloadFilesAutomatically { get; set; } = true;
+
         /// <summary>The session files that were saved or opened last, the newest first; they belong to this computer.</summary>
         public List<string> RecentSessions { get; set; } = new();
 

@@ -32,6 +32,9 @@ public static class SessionTabs
 				TakesOverFilters = tab.TakesOverFilters,
 				Filters = tab.FilterState?.Clone(),
 				Files = tab.SourceFiles.ToList(),
+				ReloadAutomatically = tab.AutoReloadChosen,
+				AwaitsUser = tab.AwaitsUser,
+				Tails = tab.Tails.Select(tail => tail.ToSaved()).ToList(),
 				Columns = tab.ColumnKeys.ToList(),
 				FileTimeZone = tab.FileTimeZone?.Id,
 				DisplayTimeZone = tab.DisplayTimeZone?.Id,
@@ -81,8 +84,15 @@ public static class SessionTabs
 		};
 
 		// A session can come from somebody else: a blank path would not survive being made a full one.
-		foreach (var file in saved.Files.Where(file => !string.IsNullOrWhiteSpace(file)))
+		foreach (var file in saved.Files.Where(file => !string.IsNullOrWhiteSpace(file) && !file.Contains('\0')))
 			tab.AddSourceFile(file);
+
+		// Only a file that the tooltip of the tab shows is read again.
+		foreach (var tail in saved.Tails.Select(FileTail.FromSaved).OfType<FileTail>()
+			         .Where(tail => tab.SourceFiles.Contains(tail.Path, StringComparer.OrdinalIgnoreCase)))
+			tab.Follow(tail);
+		tab.AutoReload = saved.ReloadAutomatically;
+		tab.AwaitsUser = saved.AwaitsUser;
 
 		if (saved.Columns.Count > 0)
 			tab.ColumnKeys = Wpf.LogColumns.Normalize(saved.Columns);

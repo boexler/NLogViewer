@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>{0} konnte nicht geöffnet werden: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>Wie Dateien geöffnet und gelesen werden.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Geöffnete Dateien automatisch nachladen</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Tabs von Textdateien ergänzen neue Zeilen, sobald sie geschrieben werden. Gilt für ab jetzt geöffnete Dateien; jeder Tab lässt sich in seinem Menü umschalten.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Datei automatisch nachladen</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Automatisches Nachladen ist an. Klicken lädt nach.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Automatisches Nachladen ist aus. Klicken lädt nach.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>Datei nicht gefunden</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Datei jetzt nachladen</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>Die Datei hat sich geändert. Klicken lädt nach.</value>
+  </data>
 </root>

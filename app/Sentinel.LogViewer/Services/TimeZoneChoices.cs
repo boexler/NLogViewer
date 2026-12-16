@@ -62,8 +62,10 @@ public static class TimeZoneChoices
 	/// saved with its mapping; when there is none and the tab does not read local time, <paramref name="readLikeTab"/> asks whether to read the
 	/// times like the tab does.
 	/// </summary>
+	/// <param name="converting">Is told the zone of the file when its times are made moments</param>
 	/// <returns>The same list when nothing has to change, otherwise a new list</returns>
-	public static List<LogEntry> FitToTab(List<LogEntry> entries, string? savedZoneId, TimeZoneInfo? tabZone, Func<bool> readLikeTab)
+	public static List<LogEntry> FitToTab(List<LogEntry> entries, string? savedZoneId, TimeZoneInfo? tabZone, Func<bool> readLikeTab,
+		Action<TimeZoneInfo?>? converting = null)
 	{
 		if (!entries.Any(entry => entry.TimeStamp.Kind == DateTimeKind.Unspecified))
 			return entries;
@@ -76,9 +78,11 @@ public static class TimeZoneChoices
 		else
 			fileZone = null;
 
-		return SameZone(fileZone, tabZone)
-			? entries
-			: entries.Select(entry => entry.TimeStamp.Kind == DateTimeKind.Unspecified ? entry.WithTimeStamp(EntryTime.ToMoment(entry.TimeStamp, fileZone)) : entry).ToList();
+		if (SameZone(fileZone, tabZone))
+			return entries;
+
+		converting?.Invoke(fileZone);
+		return entries.Select(entry => entry.TimeStamp.Kind == DateTimeKind.Unspecified ? entry.WithTimeStamp(EntryTime.ToMoment(entry.TimeStamp, fileZone)) : entry).ToList();
 	}
 
 	/// <summary>

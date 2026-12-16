@@ -52,6 +52,15 @@ public sealed class SessionTab
 	/// <summary>The full paths of the files that the tab was filled from</summary>
 	public List<string> Files { get; set; } = new();
 
+	/// <summary>Whether the text files of the tab are read again for new lines</summary>
+	public bool ReloadAutomatically { get; set; }
+
+	/// <summary>Whether the files are not looked at before the user asks for it</summary>
+	public bool AwaitsUser { get; set; }
+
+	/// <summary>How far the text files of the tab have been read</summary>
+	public List<SessionFileTail> Tails { get; set; } = new();
+
 	/// <summary>The keys of the columns in their order</summary>
 	public List<string> Columns { get; set; } = new();
 
@@ -142,4 +151,27 @@ public sealed class SessionEntry
 			_ => element.GetRawText()
 		};
 	}
+}
+
+/// <summary>How far a text file has been read into its tab</summary>
+public sealed class SessionFileTail
+{
+	public string Path { get; set; } = string.Empty;
+
+	/// <summary>The format of the file as JSON; the application knows its shape</summary>
+	public string? Format { get; set; }
+
+	/// <summary>The line that the last entry starts at, and the byte of it</summary>
+	public int Line { get; set; }
+
+	public long Offset { get; set; }
+
+	/// <summary>The text of that line, which tells whether the file is still the one that was read</summary>
+	public string? Anchor { get; set; }
+
+	/// <summary>The message of the last entry of the file</summary>
+	public string? Delivered { get; set; }
+
+	/// <summary>The zone that the times are read in; null to take them as written</summary>
+	public string? TimeZoneId { get; set; }
 }

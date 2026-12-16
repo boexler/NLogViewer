@@ -141,6 +141,14 @@ public partial class MainViewModel
 				return (data.Tabs.Select(SessionTabs.ToTab).ToList(), data.SelectedTab);
 			}).ConfigureAwait(true);
 
+			// Kept tabs (not remembered) are our own file. A session that was picked may name any file of this computer, or a server that looking
+			// at a file would sign in to.
+			if (remember)
+			{
+				foreach (var tab in tabs.Where(tab => tab.CanReload))
+					tab.AwaitsUser = true;
+			}
+
 			AddSessionTabs(tabs, selected);
 			if (remember)
 				RememberSession(path);

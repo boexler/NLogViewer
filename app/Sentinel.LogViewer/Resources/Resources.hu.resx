@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>Nem sikerült megnyitni: {0}: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Importálás</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>A fájlok megnyitásának és beolvasásának módja.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Megnyitott fájlok automatikus újratöltése</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>A szövegfájlok lapjai az új sorokat megírásukkor veszik fel. A mostantól megnyitott fájlokra vonatkozik; minden lap a saját menüjében kapcsolható.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Fájl automatikus újratöltése</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Az automatikus újratöltés be van kapcsolva. Kattintson az újratöltéshez.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Az automatikus újratöltés ki van kapcsolva. Kattintson az újratöltéshez.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>A fájl nem található</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Fájl újratöltése most</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>A fájl megváltozott. Kattintson az újratöltéshez.</value>
+  </data>
 </root>

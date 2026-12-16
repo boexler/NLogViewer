@@ -163,6 +163,35 @@ public sealed class SessionTests : IDisposable
 		});
 
 	[Fact]
+	public void ASessionThatWasPicked_DoesNotReloadUntilItIsAskedFor_ButKeptTabsDo() =>
+		_context.RunOnSta(() =>
+		{
+			var path = PathOf("follow" + SessionSerializer.Extension);
+			var tab = TabWithEntries("growing.log", 1);
+			tab.AddSourceFile(PathOf("growing.log"));
+			tab.Follow(new FileTail(PathOf("growing.log"), null, 1, 0, "entry", "message 0"));
+			tab.AutoReload = true;
+			SessionSerializer.Save(path, SessionTabs.Capture(new[] { tab }, tab));
+
+			var picked = NewViewModel();
+			Pump(picked.OpenSessionAsync(path));
+			var kept = NewViewModel();
+			Pump(kept.OpenSessionAsync(path, remember: false));
+
+			Assert.False(picked.LogTabs.Single().AutoReload);
+			Assert.True(picked.LogTabs.Single().AwaitsUser);
+			// It stays so when the tab is kept for the next start.
+			var again = SessionTabs.ToTab(SessionTabs.Capture(picked.LogTabs.ToList(), null).Tabs[0]);
+			Assert.True(again.AwaitsUser);
+			Assert.False(again.AutoReload);
+			// Asking once lets the choice of the session hold again.
+			Pump(picked.ReloadAsync(picked.LogTabs.Single(), byHand: true));
+			Assert.True(picked.LogTabs.Single().AutoReload);
+			Assert.True(picked.LogTabs.Single().CanReload);
+			Assert.True(kept.LogTabs.Single().AutoReload);
+		});
+
+	[Fact]
 	public void ASessionThatCannotBeOpened_ShowsAnError_AndAddsNoTab() =>
 		_context.RunOnSta(() =>
 		{

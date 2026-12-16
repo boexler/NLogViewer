@@ -1594,4 +1594,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>Could not open {0}: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>How files are opened and read.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Reload opened files automatically</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Tabs of text files add new lines as they are written. Applies to files that are opened from now on; each tab can be switched in its menu.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Reload file automatically</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Automatic reload is on. Click to reload.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Automatic reload is off. Click to reload.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>File not found</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Reload file now</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>The file has changed. Click to reload.</value>
+  </data>
 </root>

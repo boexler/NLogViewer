@@ -49,7 +49,7 @@ public class SettingsViewModelTests : IDisposable
 	{
 		var viewModel = _environment.CreateViewModel();
 
-		Assert.Equal(new[] { "General", "Receiving", "Appearance", "FilterPresets", "Updates" }, viewModel.Categories.Select(category => category.Id));
+		Assert.Equal(new[] { "General", "Receiving", "Appearance", "FilterPresets", "Import", "Updates" }, viewModel.Categories.Select(category => category.Id));
 		Assert.Equal("General", viewModel.SelectedCategory?.Id);
 		// The header, a card for each setting, and one card for each group of settings.
 		var settings = viewModel.SelectedCategory!.Settings;

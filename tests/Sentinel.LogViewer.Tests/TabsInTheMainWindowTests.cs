@@ -1229,6 +1229,86 @@ public sealed class TabsInTheMainWindowTests : IDisposable
 	}
 
 	[Fact]
+	public void TheTabOfATextFile_LoadsNewLines_AndItsArrowTellsWhetherItDoesSoByItself()
+	{
+		_context.RunOnSta(() =>
+		{
+			using var session = Start();
+			var path = System.IO.Path.Combine(_environment.Directory, "growing.log");
+			System.IO.File.WriteAllText(path, "2026-01-01 10:00:00 INFO one\n");
+
+			void WaitFor(Func<bool> done)
+			{
+				var end = DateTime.UtcNow.AddSeconds(10);
+				while (!done() && DateTime.UtcNow < end)
+				{
+					Thread.Sleep(50);
+					WpfTestHelper.Settle();
+				}
+
+				Assert.True(done());
+			}
+
+			void Append(string message) => System.IO.File.AppendAllText(path, $"2026-01-01 10:00:01 INFO {message}\n");
+
+			session.ViewModel.BeginImportPathsFromUi(new[] { path });
+			WaitFor(() => session.ViewModel.LogTabs.Count == 1 && !session.ViewModel.IsLoading);
+			var tab = session.ViewModel.LogTabs[0];
+			var tabItem = Descendants<TabItem>(session.Window).First(item => ReferenceEquals(item.DataContext, tab));
+			var arrow = Descendants<Button>(tabItem).Single(button => button.Command == session.ViewModel.ReloadFileCommand);
+
+			Assert.True(tab.AutoReload);
+			Assert.Equal("Automatic reload is on. Click to reload.", arrow.ToolTip);
+			Append("two");
+			WaitFor(() => tab.LogCount == 2);
+
+			tab.AutoReload = false;
+			WpfTestHelper.Settle();
+			Assert.Equal("Automatic reload is off. Click to reload.", arrow.ToolTip);
+			var dot = Descendants<System.Windows.Shapes.Ellipse>(arrow).Single();
+			Assert.NotEqual(Visibility.Visible, dot.Visibility);
+
+			// The menu has the two entries under the ones for the file; loading by hand waits for something to load.
+			var menuButton = Descendants<Button>(tabItem).First(button => Equals(button.ToolTip, "Tab menu"));
+			(string[] Entries, bool CanLoad) Menu()
+			{
+				menuButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+				WpfTestHelper.Settle();
+				var shown = tabItem.ContextMenu!.Items.OfType<Control>().Where(item => item.Visibility == Visibility.Visible).ToList();
+				var first = shown.FindIndex(item => item is MenuItem { Header: "Show in Explorer" });
+				var entries = shown.Skip(first).Take(5).Select(item => item is MenuItem entry ? (string)entry.Header : "-").ToArray();
+				var canLoad = shown.OfType<MenuItem>().Single(item => Equals(item.Header, "Reload file now")).IsEnabled;
+				tabItem.ContextMenu.IsOpen = false;
+				for (var i = 0; i < 5; i++)
+				{
+					Thread.Sleep(60);
+					WpfTestHelper.Settle();
+				}
+
+				return (entries, canLoad);
+			}
+
+			var menu = Menu();
+			Assert.Equal(new[] { "Show in Explorer", "Open with", "-", "Reload file automatically", "Reload file now" }, menu.Entries);
+			Assert.False(menu.CanLoad);
+
+			Append("three");
+			WaitFor(() => dot.Visibility == Visibility.Visible);
+			Assert.Equal("The file has changed. Click to reload.", arrow.ToolTip);
+			Assert.Equal(2, tab.LogCount);
+			Assert.True(Menu().CanLoad);
+
+			arrow.Command.Execute(tab);
+			WaitFor(() => tab.LogCount == 3 && dot.Visibility != Visibility.Visible);
+			Assert.False(Menu().CanLoad);
+
+			System.IO.File.Delete(path);
+			arrow.Command.Execute(tab);
+			WaitFor(() => Equals(arrow.ToolTip, "File not found"));
+		});
+	}
+
+	[Fact]
 	public void APinnedTab_StandsFirst_ShowsAPinInsteadOfTheCloseButton_AndAnApplicationThatSendsAgainOpensItsTabInThePinnedGroup()
 	{
 		_context.RunOnSta(() =>

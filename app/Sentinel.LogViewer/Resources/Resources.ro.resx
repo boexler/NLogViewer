@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>Nu s-a putut deschide {0}: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>Cum sunt deschise și citite fișierele.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Reîncarcă automat fișierele deschise</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Filele cu fișiere text adaugă liniile noi pe măsură ce sunt scrise. Se aplică fișierelor deschise de acum înainte; fiecare filă se poate comuta din meniul ei.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Reîncarcă fișierul automat</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Reîncărcarea automată este activată. Faceți clic pentru reîncărcare.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Reîncărcarea automată este dezactivată. Faceți clic pentru reîncărcare.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>Fișierul nu a fost găsit</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Reîncarcă fișierul acum</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>Fișierul s-a modificat. Faceți clic pentru reîncărcare.</value>
+  </data>
 </root>

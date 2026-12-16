@@ -25,10 +25,11 @@ namespace Sentinel.LogViewer.ViewModels
         internal const string ReceivingId = "Receiving";
         internal const string AppearanceId = "Appearance";
         internal const string FilterPresetsId = "FilterPresets";
+        internal const string ImportId = "Import";
         internal const string UpdatesId = "Updates";
 
         /// <summary>
-        /// The order leaves room for categories that later features add (e.g. Import, Highlighting)
+        /// The order leaves room for categories that later features add (e.g. Highlighting)
         /// </summary>
         private sealed record CategoryDefinition(string Id, int Order, string Icon, string TitleKey, string Title, string SubtitleKey, string Subtitle);
 
@@ -42,6 +43,8 @@ namespace Sentinel.LogViewer.ViewModels
                 "Settings_Category_Appearance_Subtitle", "Theme and colours of the interface and the log list."),
             new(FilterPresetsId, 35, "\uE71C", "Settings_Category_FilterPresets", "Filter presets",
                 "Settings_Category_FilterPresets_Subtitle", "Saved combinations of filters that you can apply to a tab."),
+            new(ImportId, 40, "\uE8B5", "Settings_Category_Import", "Import",
+                "Settings_Category_Import_Subtitle", "How files are opened and read."),
             new(UpdatesId, 90, "", "Settings_Category_Updates", "Updates",
                 "Settings_Category_Updates_Subtitle", "How the application looks for new versions.")
         };
@@ -381,6 +384,17 @@ namespace Sentinel.LogViewer.ViewModels
                     isValid: SettingsRules.IsValidEntriesPerTab,
                     invalidMessage: string.Format(CultureInfo.CurrentCulture,
                         Text("Settings_InvalidNumber", "Enter a whole number between {0} and {1}."), entryLimits)),
+
+                new BoolSettingViewModel(ImportId, "\uE72C",
+                    Text("Settings_ReloadFiles", "Reload opened files automatically"),
+                    Text("Settings_ReloadFiles_Description", "Tabs of text files add new lines as they are written. Applies to files that are opened from now on; each tab can be switched in its menu."),
+                    get: () => _configuration.ReloadFilesAutomatically,
+                    set: value =>
+                    {
+                        _configuration.ReloadFilesAutomatically = value;
+                        Commit();
+                    },
+                    getDefault: () => ConfigurationService.CreateDefaultConfiguration().ReloadFilesAutomatically),
 
                 new BoolSettingViewModel(UpdatesId, "",
                     Text("Settings_CheckForUpdates", "Automatically check for updates"),

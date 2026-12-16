@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>No se pudo abrir {0}: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Importación</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>Cómo se abren y leen los archivos.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Recargar automáticamente los archivos abiertos</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Las pestañas de archivos de texto añaden las líneas nuevas a medida que se escriben. Se aplica a los archivos que se abran a partir de ahora; cada pestaña se puede cambiar en su menú.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Recargar el archivo automáticamente</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>La recarga automática está activada. Haga clic para recargar.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>La recarga automática está desactivada. Haga clic para recargar.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>Archivo no encontrado</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Recargar el archivo ahora</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>El archivo ha cambiado. Haga clic para recargar.</value>
+  </data>
 </root>

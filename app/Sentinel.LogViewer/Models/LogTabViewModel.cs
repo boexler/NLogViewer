@@ -10,7 +10,7 @@ namespace Sentinel.LogViewer.Models
     /// <summary>
     /// ViewModel for a log tab in the TabControl
     /// </summary>
-    public class LogTabViewModel : INotifyPropertyChanged
+    public partial class LogTabViewModel : INotifyPropertyChanged
     {
         private string _header = string.Empty;
         private string _targetName = string.Empty;
