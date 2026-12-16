@@ -76,6 +76,19 @@ public class LogFileParserServiceTests : IDisposable
 	}
 
 	[Fact]
+	public async Task ParseFileAsync_FileAnotherProcessStillWritesTo_ReadsWhatIsThere()
+	{
+		var file = Path.Combine(_directory, "open.log");
+		using var writer = new StreamWriter(new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.Read));
+		writer.WriteLine(PipeLine(1));
+		writer.Flush();
+
+		var entries = await _service.ParseFileAsync(file, textFormat: _detector.DetectFormat(file));
+
+		Assert.Single(entries);
+	}
+
+	[Fact]
 	public async Task ParseFileAsync_TextFile_SetsLineNumberOfFirstLineOfEachEntry()
 	{
 		var entries = await ParseAsync(new[]

@@ -151,6 +151,9 @@
   <data name="Import_ParseError" xml:space="preserve">
     <value>Error parsing file</value>
   </data>
+  <data name="Import_NoEntries_Format" xml:space="preserve">
+    <value>Aucune entrée trouvée dans {0}</value>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Rechercher automatiquement les mises à jour</value>
   </data>
