@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>Nie można otworzyć {0}: {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>Jak pliki są otwierane i odczytywane.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Automatycznie przeładowuj otwarte pliki</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Karty plików tekstowych dodają nowe wiersze w miarę ich zapisywania. Dotyczy plików otwieranych od teraz; każdą kartę można przełączyć w jej menu.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Automatycznie przeładowuj plik</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Automatyczne przeładowywanie jest włączone. Kliknij, aby przeładować.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Automatyczne przeładowywanie jest wyłączone. Kliknij, aby przeładować.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>Nie znaleziono pliku</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Przeładuj plik teraz</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>Plik się zmienił. Kliknij, aby przeładować.</value>
+  </data>
 </root>

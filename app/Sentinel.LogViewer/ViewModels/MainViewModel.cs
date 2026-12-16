@@ -88,6 +88,9 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 		_applicationTabs = applicationTabService ?? throw new ArgumentNullException(nameof(applicationTabService));
 		_filterPresets = new FilterPresetService(_configService);
 		RefreshFilterPresets();
+		ReloadFileCommand = new RelayCommand<LogTabViewModel>(tab => _ = ReloadAsync(tab!, byHand: true), tab => tab?.CanReload == true);
+		_reloadTimer.Tick += OnReloadTimer;
+		_reloadTimer.Start();
 		PropertyChangedEventManager.AddHandler(_localizationService, OnTextsChanged, System.Windows.Data.Binding.IndexerName);
 
 		LogTabs = new ObservableCollection<LogTabViewModel>();
@@ -1553,13 +1556,27 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 
 		// The zone of a file: the one saved with its mapping, otherwise the one that was chosen last; only for times without a zone.
 		string? savedZoneId = null;
+		FileTail? tail = null;
 		var extension = Path.GetExtension(filePath).ToLowerInvariant();
-		if (extension is not (".xml" or ".json") && logEvents.Any(entry => entry.TimeStamp.Kind == DateTimeKind.Unspecified))
-			savedZoneId = (textFormat ?? _fileParserService.GetTextFileFormat(filePath))?.TimeZoneId;
+		if (extension is not (".xml" or ".json"))
+		{
+			var format = textFormat ?? _fileParserService.GetTextFileFormat(filePath);
+			if (logEvents.Any(entry => entry.TimeStamp.Kind == DateTimeKind.Unspecified))
+				savedZoneId = format?.TimeZoneId;
+
+			try
+			{
+				tail = FileTail.Start(filePath, format, logEvents[^1]);
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+			{
+				// The file went away just now: its entries are shown, and there is nothing to read again.
+			}
+		}
 
 		await dispatcher.InvokeAsync(() =>
 		{
-			ApplyParsedLogs(logEvents, filePath, ctx, savedZoneId);
+			ApplyParsedLogs(logEvents, filePath, ctx, savedZoneId, tail);
 			LastLogTimestamp = DateTime.Now.ToString("HH:mm:ss");
 		}).Task.ConfigureAwait(false);
 	}
@@ -1568,8 +1585,15 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 	/// The entries of a file that is added to a tab that exists, with the times of the file read in its own zone (see
 	/// <see cref="TimeZoneChoices.FitToTab"/>); when the zone is not known, the user is asked once for the whole import
 	/// </summary>
-	private List<LogEntry> FitToTab(List<LogEntry> logEvents, string? savedZoneId, LogTabViewModel tab, string filePath, LogFileImportBatchContext ctx) =>
-		TimeZoneChoices.FitToTab(logEvents, savedZoneId, tab.FileTimeZone, () => ctx.ReadLikeTab ??= AskToReadLikeTab(tab.FileTimeZone, filePath));
+	private List<LogEntry> FitToTab(List<LogEntry> logEvents, string? savedZoneId, LogTabViewModel tab, string filePath, LogFileImportBatchContext ctx,
+		out string? convertedFrom)
+	{
+		string? from = null;
+		var fitted = TimeZoneChoices.FitToTab(logEvents, savedZoneId, tab.FileTimeZone, () => ctx.ReadLikeTab ??= AskToReadLikeTab(tab.FileTimeZone, filePath),
+			zone => from = zone?.Id ?? EntryTime.LocalId);
+		convertedFrom = from;
+		return fitted;
+	}
 
 	private bool AskToReadLikeTab(TimeZoneInfo? tabZone, string filePath)
 	{
@@ -1596,19 +1620,21 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 	/// <summary>
 	/// Appends parsed rows to the tab chosen for this import batch.
 	/// </summary>
-	private void ApplyParsedLogs(List<LogEntry> logEvents, string filePath, LogFileImportBatchContext ctx, string? savedZoneId = null)
+	private void ApplyParsedLogs(List<LogEntry> logEvents, string filePath, LogFileImportBatchContext ctx, string? savedZoneId = null,
+		FileTail? tail = null)
 	{
 		if (logEvents == null || logEvents.Count == 0)
 			return;
 
 		LogTabViewModel tab;
+		string? convertedFrom = null;
 		var newTabZone = TimeZoneChoices.ForNewFile(logEvents, savedZoneId, _lastFileTimeZone);
 		switch (ctx.Mode)
 		{
 			case LogFileImportBatchContext.DestinationMode.ExistingTab:
 				tab = ctx.ExistingTargetTab
 				      ?? throw new InvalidOperationException("Existing tab target is not set.");
-				logEvents = FitToTab(logEvents, savedZoneId, tab, filePath, ctx);
+				logEvents = FitToTab(logEvents, savedZoneId, tab, filePath, ctx, out convertedFrom);
 				break;
 			case LogFileImportBatchContext.DestinationMode.SingleNewTab:
 				if (ctx.SharedNewTab == null)
@@ -1625,7 +1651,7 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 				}
 				else
 				{
-					logEvents = FitToTab(logEvents, savedZoneId, ctx.SharedNewTab, filePath, ctx);
+					logEvents = FitToTab(logEvents, savedZoneId, ctx.SharedNewTab, filePath, ctx, out convertedFrom);
 				}
 
 				tab = ctx.SharedNewTab;
@@ -1644,6 +1670,14 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 		}
 
 		tab.AddSourceFile(filePath);
+		if (tail != null)
+		{
+			// The setting is for tabs that get their first file; a tab that has one keeps what was chosen for it.
+			if (!tab.CanReload)
+				tab.AutoReload = _configService.LoadConfiguration().ReloadFilesAutomatically;
+
+			tab.Follow(tail with { TimeZoneId = convertedFrom });
+		}
 
 		const int batchSize = 500;
 		for (var i = 0; i < logEvents.Count; i += batchSize)
@@ -2007,6 +2041,7 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 		LogTabs.CollectionChanged -= OnLogTabsCollectionChanged;
 		_udpReceiverService.SourcesChanged -= OnSourcesChanged;
 		_sourcesTimer.Stop();
+		_reloadTimer.Stop();
 		StopListening();
 		//_udpReceiverService.LogReceived -= OnLogReceived;
 		//_fileParserService.LogParsed -= OnLogReceived;

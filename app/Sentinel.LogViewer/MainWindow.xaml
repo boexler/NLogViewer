@@ -91,6 +91,15 @@
                           CommandParameter="{Binding}"/>
                 <!-- The entries for the files of the tab are put here each time the menu opens -->
                 <Separator Tag="FileEntries" Visibility="Collapsed"/>
+                <Separator Visibility="{Binding CanReload, Converter={StaticResource ThemeBoolToVisibility}}"/>
+                <MenuItem Header="{helpers:Resource Key=Tab_ReloadAutomatically, DefaultValue=Reload file automatically}"
+                          IsCheckable="True" IsChecked="{Binding AutoReload, Mode=TwoWay}"
+                          Visibility="{Binding CanReload, Converter={StaticResource ThemeBoolToVisibility}}"/>
+                <MenuItem Header="{helpers:Resource Key=Tab_ReloadNow, DefaultValue=Reload file now}"
+                          IsEnabled="{Binding CanLoadNew}"
+                          Visibility="{Binding CanReload, Converter={StaticResource ThemeBoolToVisibility}}"
+                          Command="{Binding PlacementTarget.Tag.ReloadFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                          CommandParameter="{Binding}"/>
                 <!-- A file has no sender and no restart, so what belongs to an application is only shown for a tab of logs from the network -->
                 <Separator Visibility="{Binding IsLive, Converter={StaticResource ThemeBoolToVisibility}}"/>
                 <MenuItem Header="{helpers:Resource Key=Tab_TakeOverFilters, DefaultValue=Take over the filters into new tabs of this application}"
@@ -437,6 +446,38 @@
                         <TextBlock Text="{Binding LogCount}" 
                                    FontWeight="Bold"/>
                         <TextBlock Text=")" />
+                        <Button Command="{Binding DataContext.ReloadFileCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                                CommandParameter="{Binding}"
+                                Visibility="{Binding CanReload, Converter={StaticResource ThemeBoolToVisibility}}"
+                                AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabCloseButtonStyle}">
+                                    <Setter Property="Margin" Value="6,0,0,0"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}"/>
+                                    <Setter Property="ToolTip" Value="{helpers:Resource Key=Tab_ReloadOn, DefaultValue='Automatic reload is on. Click to reload.'}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AutoReload}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+                                            <Setter Property="ToolTip" Value="{helpers:Resource Key=Tab_ReloadOff, DefaultValue='Automatic reload is off. Click to reload.'}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding HasNewLines}" Value="True">
+                                            <Setter Property="ToolTip" Value="{helpers:Resource Key=Tab_ReloadPending, DefaultValue='The file has changed. Click to reload.'}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding FileMissing}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}"/>
+                                            <Setter Property="ToolTip" Value="{helpers:Resource Key=Tab_ReloadMissing, DefaultValue=File not found}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Grid Width="14" Height="14">
+                                <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource ThemeIconFont}" FontSize="11"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" helpers:Spin.On="{Binding ReloadCount}"/>
+                                <!-- New lines wait to be loaded, shown as Windows shows a waiting update -->
+                                <Ellipse Width="7" Height="7" Fill="#FFFF9A00" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,-1"
+                                         Visibility="{Binding HasNewLines, Converter={StaticResource ThemeBoolToVisibility}}"/>
+                            </Grid>
+                        </Button>
                         <Button Style="{StaticResource TabMenuButtonStyle}" Click="TabMenuButton_Click"
                                 ToolTip="{helpers:Resource Key=Tab_Menu, DefaultValue=Tab menu}"/>
                         <Button Style="{StaticResource TabCloseButtonStyle}"

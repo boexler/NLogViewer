@@ -1591,4 +1591,34 @@
   <data name="Message_OpenFileFailed_Format" xml:space="preserve">
     <value>Impossible d'ouvrir {0} : {1}</value>
   </data>
+  <data name="Settings_Category_Import" xml:space="preserve">
+    <value>Importation</value>
+  </data>
+  <data name="Settings_Category_Import_Subtitle" xml:space="preserve">
+    <value>Comment les fichiers sont ouverts et lus.</value>
+  </data>
+  <data name="Settings_ReloadFiles" xml:space="preserve">
+    <value>Recharger automatiquement les fichiers ouverts</value>
+  </data>
+  <data name="Settings_ReloadFiles_Description" xml:space="preserve">
+    <value>Les onglets de fichiers texte ajoutent les nouvelles lignes au fur et à mesure de leur écriture. S'applique aux fichiers ouverts à partir de maintenant ; chaque onglet se règle dans son menu.</value>
+  </data>
+  <data name="Tab_ReloadAutomatically" xml:space="preserve">
+    <value>Recharger le fichier automatiquement</value>
+  </data>
+  <data name="Tab_ReloadOn" xml:space="preserve">
+    <value>Le rechargement automatique est activé. Cliquez pour recharger.</value>
+  </data>
+  <data name="Tab_ReloadOff" xml:space="preserve">
+    <value>Le rechargement automatique est désactivé. Cliquez pour recharger.</value>
+  </data>
+  <data name="Tab_ReloadMissing" xml:space="preserve">
+    <value>Fichier introuvable</value>
+  </data>
+  <data name="Tab_ReloadNow" xml:space="preserve">
+    <value>Recharger le fichier maintenant</value>
+  </data>
+  <data name="Tab_ReloadPending" xml:space="preserve">
+    <value>Le fichier a changé. Cliquez pour recharger.</value>
+  </data>
 </root>

@@ -51,6 +51,14 @@ public class TextFileFormat
 	/// of the computer
 	/// </summary>
 	public string TimeZoneId { get; set; } = string.Empty;
+
+	/// <summary>The same format for a part of a file, in which the data starts at <paramref name="lineIndex"/></summary>
+	public TextFileFormat StartingAt(int lineIndex)
+	{
+		var copy = (TextFileFormat)MemberwiseClone();
+		copy.StartLineIndex = lineIndex;
+		return copy;
+	}
 }
 
 /// <summary>

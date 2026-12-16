@@ -66,6 +66,11 @@ public class LogFileParserService(
 	}
 
 	/// <summary>
+	/// Reads what a text file got since it was read last
+	/// </summary>
+	public Task<FileTailRead> ReloadAsync(FileTail tail) => Task.Run(() => tail.Read(_textParser));
+
+	/// <summary>
 	/// Parses an XML file with progress reporting
 	/// </summary>
 	private List<LogEntry> ParseXmlFile(string filePath, string fileName, IProgress<(int current, int total)>? progress)

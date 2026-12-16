@@ -39,25 +39,26 @@ public class PlainTextParser : IDisposable
 	/// <param name="format">Format configuration to use</param>
 	/// <returns>List of parsed log events</returns>
 	/// <param name="referenceTime">The time that dates without a year belong to, e.g. when the file was written</param>
-	public List<LogEntry> Parse(IEnumerable<string> lines, TextFileFormat? format, DateTime? referenceTime = null)
+	/// <param name="linesBefore">For a part of a file: what to add to the number of a line here to get its number in the file</param>
+	public List<LogEntry> Parse(IEnumerable<string> lines, TextFileFormat? format, DateTime? referenceTime = null, int linesBefore = 0)
 	{
 		if (format != null && format.ColumnMapping.IsValid())
 		{
-			return ParseWithFormat(lines, format, referenceTime);
+			return ParseWithFormat(lines, format, referenceTime, linesBefore);
 		}
 
 		// Fallback to regex-based parsing
-		return ParseWithoutFormat(lines, referenceTime);
+		return ParseWithoutFormat(lines, referenceTime, linesBefore);
 	}
 
 	/// <summary>
 	/// Parses lines using regex-based detection (legacy method)
 	/// </summary>
-	public List<LogEntry> Parse(IEnumerable<string> lines) => ParseWithoutFormat(lines, null);
+	public List<LogEntry> Parse(IEnumerable<string> lines) => ParseWithoutFormat(lines, null, 0);
 
-	private List<LogEntry> ParseWithoutFormat(IEnumerable<string> lines, DateTime? referenceTime)
+	private List<LogEntry> ParseWithoutFormat(IEnumerable<string> lines, DateTime? referenceTime, int linesBefore)
 	{
-		var numberedLines = lines.Select((line, index) => (line, index + 1));
+		var numberedLines = lines.Select((line, index) => (line, index + 1 + linesBefore));
 		return ParseEntries(numberedLines, IsNewLogEntry, line => ParseLine(line, referenceTime));
 	}
 
@@ -146,13 +147,13 @@ public class PlainTextParser : IDisposable
 	/// <summary>
 	/// Parses lines using the format configuration
 	/// </summary>
-	private List<LogEntry> ParseWithFormat(IEnumerable<string> lines, TextFileFormat format, DateTime? referenceTime)
+	private List<LogEntry> ParseWithFormat(IEnumerable<string> lines, TextFileFormat format, DateTime? referenceTime, int linesBefore)
 	{
 		var columnNames = format.HasHeaderLine && lines.FirstOrDefault() is { } header
 			? SplitLine(header, format).Select(name => name.Trim()).ToArray()
 			: Array.Empty<string>();
 		return ParseEntries(
-			ReadRecords(lines, format),
+			ReadRecords(lines, format).Select(record => (record.Text, record.LineNumber + linesBefore)),
 			record => IsNewLogEntryWithFormat(record, format),
 			record => ParseLineWithFormat(record, format, referenceTime, columnNames));
 	}
