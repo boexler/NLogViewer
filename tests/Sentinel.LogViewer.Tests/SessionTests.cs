@@ -105,6 +105,9 @@ public sealed class SessionTests : IDisposable
 			live.Bookmarks.Entries.Add(live.LogEntries[0]);
 			var file = TabWithEntries("old.log", 2);
 			file.FileTimeZone = TimeZoneInfo.Utc;
+			// Added twice and in another spelling: a tab keeps each file once.
+			file.AddSourceFile(PathOf("old.log"));
+			file.AddSourceFile(PathOf("OLD.LOG"));
 			source.LogTabs.Add(live);
 			source.LogTabs.Add(file);
 			source.SelectedTab = file;
@@ -131,6 +134,9 @@ public sealed class SessionTests : IDisposable
 			Assert.Equal("look here", restored.Bookmarks.Comments[restored.LogEntries[2]]);
 			Assert.Contains(restored.LogEntries[0], restored.Bookmarks.Entries);
 			Assert.Equal(TimeZoneInfo.Utc, target.LogTabs[1].FileTimeZone);
+			Assert.Equal(new[] { PathOf("old.log") }, target.LogTabs[1].SourceFiles);
+			Assert.Equal(PathOf("old.log"), target.LogTabs[1].SourceFilesText);
+			Assert.Null(restored.SourceFilesText);
 			Assert.False(target.LogTabs[1].IsLive);
 		});
 

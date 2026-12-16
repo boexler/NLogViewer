@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>La închiderea aplicației se salvează filele care conțin intrări sau semne de carte. La următoarea pornire sunteți întrebat dacă să fie restaurate. Dezactivat, nu se salvează nimic automat.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Afișare în Explorer</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Deschidere cu</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Alegeți altă aplicație</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>Nu s-a putut deschide {0}: {1}</value>
+  </data>
 </root>

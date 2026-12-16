@@ -1643,6 +1643,8 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 				break;
 		}
 
+		tab.AddSourceFile(filePath);
+
 		const int batchSize = 500;
 		for (var i = 0; i < logEvents.Count; i += batchSize)
 		{

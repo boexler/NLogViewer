@@ -49,6 +49,9 @@ public sealed class SessionTab
 
 	public LogViewerFilterState? Filters { get; set; }
 
+	/// <summary>The full paths of the files that the tab was filled from</summary>
+	public List<string> Files { get; set; } = new();
+
 	/// <summary>The keys of the columns in their order</summary>
 	public List<string> Columns { get; set; } = new();
 

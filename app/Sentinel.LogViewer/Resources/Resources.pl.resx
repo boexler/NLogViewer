@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>Przy zamykaniu aplikacji zapisywane są karty zawierające wpisy lub zakładki. Przy następnym uruchomieniu pojawi się pytanie, czy je przywrócić. Gdy wyłączone, nic nie jest zapisywane automatycznie.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Pokaż w Eksploratorze</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Otwórz za pomocą</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Wybierz inną aplikację</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>Nie można otworzyć {0}: {1}</value>
+  </data>
 </root>

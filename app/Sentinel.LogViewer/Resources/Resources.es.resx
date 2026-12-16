@@ -1579,4 +1579,16 @@
   <data name="Settings_KeepTabs_Description" xml:space="preserve">
     <value>Al cerrar la aplicación se guardan las pestañas que contienen entradas o marcadores. En el próximo inicio se pregunta si se restauran. Desactivado, no se guarda nada automáticamente.</value>
   </data>
+  <data name="Tab_ShowInExplorer" xml:space="preserve">
+    <value>Mostrar en el Explorador</value>
+  </data>
+  <data name="Tab_OpenWith" xml:space="preserve">
+    <value>Abrir con</value>
+  </data>
+  <data name="Tab_ChooseApp" xml:space="preserve">
+    <value>Elegir otra aplicación</value>
+  </data>
+  <data name="Message_OpenFileFailed_Format" xml:space="preserve">
+    <value>No se pudo abrir {0}: {1}</value>
+  </data>
 </root>

@@ -43,6 +43,24 @@ namespace Sentinel.LogViewer.Models
         /// </summary>
         public EntryBookmarks Bookmarks { get; } = new();
 
+        /// <summary>
+        /// The files that the tab was filled from, each once; empty for a tab that only receives logs
+        /// </summary>
+        public List<string> SourceFiles { get; } = new();
+
+        /// <summary>The full paths of the files, one per line; null for a tab without files, which then has no tooltip</summary>
+        public string? SourceFilesText => SourceFiles.Count == 0 ? null : string.Join(Environment.NewLine, SourceFiles);
+
+        public void AddSourceFile(string path)
+        {
+            var full = System.IO.Path.GetFullPath(path);
+            if (SourceFiles.Contains(full, StringComparer.OrdinalIgnoreCase))
+                return;
+
+            SourceFiles.Add(full);
+            OnPropertyChanged(nameof(SourceFilesText));
+        }
+
         public LogTabViewModel()
         {
             LogEntries.CollectionChanged += (_, _) => OnPropertyChanged(nameof(LogCount));
