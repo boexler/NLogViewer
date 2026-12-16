@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Sentinel.LogViewer.Helpers;
 using Sentinel.LogViewer.Models;
 using Sentinel.LogViewer.Parsers;
 
@@ -31,7 +32,7 @@ public class TextFileFormatDetector
 		if (!File.Exists(filePath))
 			return null;
 
-		var lines = File.ReadLines(filePath).Take(100).ToList(); // Sample first 100 lines
+		var lines = SharedFile.ReadLines(filePath).Take(100).ToList(); // Sample first 100 lines
 		if (lines.Count == 0)
 			return null;
 

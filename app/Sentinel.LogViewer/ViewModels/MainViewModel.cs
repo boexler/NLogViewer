@@ -15,6 +15,7 @@ using System.Windows.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Sentinel.LogViewer.Helpers;
 using Sentinel.LogViewer.Wpf;
 using Sentinel.LogViewer.Wpf.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -1491,7 +1492,7 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 		format ??= new TextFileFormat { Separator = "\t" };
 
 		var sampleLines =
-			await Task.Run(() => File.ReadLines(filePath).Take(20).ToList()).ConfigureAwait(false);
+			await Task.Run(() => SharedFile.ReadLines(filePath).Take(20).ToList()).ConfigureAwait(false);
 
 		return await dispatcher.InvokeAsync(() =>
 		{
@@ -1536,6 +1537,16 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 			await dispatcher.InvokeAsync(() =>
 			{
 				Snackbar.ShowError(_localizationService.GetString("Import_ParseError", "Error parsing file") + $": {ex.Message}");
+			}).Task.ConfigureAwait(false);
+			return;
+		}
+
+		if (logEvents.Count == 0)
+		{
+			await dispatcher.InvokeAsync(() =>
+			{
+				var tpl = _localizationService.GetString("Import_NoEntries_Format", "No entries found in {0}");
+				Snackbar.Show(string.Format(System.Globalization.CultureInfo.CurrentCulture, tpl, Path.GetFileName(filePath)));
 			}).Task.ConfigureAwait(false);
 			return;
 		}

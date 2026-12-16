@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Sentinel.LogViewer.Core;
+using Sentinel.LogViewer.Helpers;
 using Sentinel.LogViewer.Models;
 using Sentinel.LogViewer.Parsers;
 
@@ -69,7 +70,7 @@ public class LogFileParserService(
 	/// </summary>
 	private List<LogEntry> ParseXmlFile(string filePath, string fileName, IProgress<(int current, int total)>? progress)
 	{
-		var content = File.ReadAllText(filePath);
+		var content = SharedFile.ReadAllText(filePath);
 		var log4JEvents = ParseMultipleLog4JEvents(content, progress);
 		
 		var results = new List<LogEntry>();
@@ -158,7 +159,7 @@ public class LogFileParserService(
 	/// </summary>
 	private List<LogEntry> ParseJsonFile(string filePath, string fileName, IProgress<(int current, int total)>? progress)
 	{
-		var content = File.ReadAllText(filePath);
+		var content = SharedFile.ReadAllText(filePath);
 		var logEvents = _jsonParser.Parse(content);
 		
 		// Report progress if parser supports it
@@ -204,10 +205,11 @@ public class LogFileParserService(
 		const int progressInterval = 1000;
 
 		// Get total line count for progress calculation
-		var totalLines = File.ReadLines(filePath).Count();
+		var totalLines = SharedFile.ReadLines(filePath).Count();
 
 		// The parser needs the file as one sequence: entries may span any number of lines.
-		var lines = File.ReadLines(filePath).Select((line, index) =>
+		// Take: a program that writes faster than we parse would otherwise keep the end out of reach.
+		var lines = SharedFile.ReadLines(filePath).Take(totalLines).Select((line, index) =>
 		{
 			var currentLine = index + 1;
 			if (currentLine % progressInterval == 0 || currentLine == totalLines)
