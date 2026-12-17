@@ -68,6 +68,26 @@ public class MessageDialogWindowTests
 	}
 
 	[Fact]
+	public void ButtonTexts_CanBeSet()
+	{
+		_context.RunOnSta(() =>
+		{
+			var window = new MessageDialogWindow("Message", "Caption", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning,
+				yesText: "Map columns...", noText: "Open with...", cancelText: "Close");
+			try
+			{
+				var texts = new[] { "YesButton", "NoButton", "CancelButton" }.Select(name => (string)((Button)window.FindName(name)).Content);
+
+				Assert.Equal(new[] { "Map columns...", "Open with...", "Close" }, texts);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
 	public void TheDefaultButtonIsTheAffirmativeOne_AndEscapeChoosesTheNegativeOne()
 	{
 		_context.RunOnSta(() =>

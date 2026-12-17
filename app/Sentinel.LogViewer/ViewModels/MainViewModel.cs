@@ -1462,13 +1462,65 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 	/// </summary>
 	private async Task ImportSinglePathAsync(string filePath, LogFileImportBatchContext ctx, int index, int total)
 	{
-		var extension = Path.GetExtension(filePath).ToLowerInvariant();
-		var isTextFile = extension == ".txt" || extension == ".log" || extension == "";
-		var format = ctx.AskColumnMapping && isTextFile
+		var format = ctx.AskColumnMapping && IsTextFile(filePath)
 			? await AskColumnMappingAsync(filePath).ConfigureAwait(true)
 			: null;
 
 		await ImportParseFlowAsync(filePath, ctx, index, total, format).ConfigureAwait(true);
+	}
+
+	/// <summary>
+	/// Whether the file is a text file, whose columns can be mapped
+	/// </summary>
+	private static bool IsTextFile(string filePath) => Path.GetExtension(filePath).ToLowerInvariant() is ".txt" or ".log" or "";
+
+	/// <summary>
+	/// Tells the user that a file gave no entries or could not be read. A single file gets a dialog with ways on: opening the file with
+	/// another app and, for a text file, mapping its columns. With several files it stays a snackbar, so that there is not a dialog per file.
+	/// </summary>
+	/// <returns>Whether the user chose to map the columns</returns>
+	private async Task<bool> ReportImportProblemAsync(string filePath, string message, bool isError, bool canMapColumns, int total)
+	{
+		return await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+		{
+			if (total > 1)
+			{
+				if (isError)
+					Snackbar.ShowError(message);
+				else
+					Snackbar.Show(message);
+
+				return false;
+			}
+
+			var mapColumns = _localizationService.GetString("Import_Hint_MapColumns", "Map columns...");
+			var openWith = _localizationService.GetString("Import_Hint_OpenWith", "Open with...");
+			var close = _localizationService.GetString("Import_Hint_Close", "Close");
+			var result = MessageDialogWindow.Show(System.Windows.Application.Current.MainWindow, message, null,
+				canMapColumns ? MessageBoxButton.YesNoCancel : MessageBoxButton.YesNo,
+				isError ? MessageBoxImage.Error : MessageBoxImage.Warning,
+				yesText: canMapColumns ? mapColumns : openWith, noText: canMapColumns ? openWith : close, cancelText: close);
+			if (canMapColumns && result == MessageBoxResult.Yes)
+				return true;
+
+			if (result == (canMapColumns ? MessageBoxResult.No : MessageBoxResult.Yes))
+				OpenWithAnotherApp(filePath);
+
+			return false;
+		}).Task.ConfigureAwait(false);
+	}
+
+	private void OpenWithAnotherApp(string filePath)
+	{
+		try
+		{
+			ShellFiles.ChooseApp(filePath, new System.Windows.Interop.WindowInteropHelper(System.Windows.Application.Current.MainWindow).Handle);
+		}
+		catch (Exception ex)
+		{
+			var tpl = _localizationService.GetString("Import_FileError_Format", "Error importing {0}: {1}");
+			Snackbar.ShowError(string.Format(CultureInfo.CurrentCulture, tpl, Path.GetFileName(filePath), ex.Message));
+		}
 	}
 
 	/// <summary>
@@ -1537,20 +1589,19 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
 		}
 		catch (Exception ex)
 		{
-			await dispatcher.InvokeAsync(() =>
-			{
-				Snackbar.ShowError(_localizationService.GetString("Import_ParseError", "Error parsing file") + $": {ex.Message}");
-			}).Task.ConfigureAwait(false);
+			var error = _localizationService.GetString("Import_ParseError", "Error parsing file") + $": {ex.Message}";
+			await ReportImportProblemAsync(filePath, error, isError: true, canMapColumns: false, total).ConfigureAwait(false);
 			return;
 		}
 
 		if (logEvents.Count == 0)
 		{
-			await dispatcher.InvokeAsync(() =>
-			{
-				var tpl = _localizationService.GetString("Import_NoEntries_Format", "No entries found in {0}");
-				Snackbar.Show(string.Format(System.Globalization.CultureInfo.CurrentCulture, tpl, Path.GetFileName(filePath)));
-			}).Task.ConfigureAwait(false);
+			var tpl = _localizationService.GetString("Import_NoEntries_Format", "No entries found in {0}");
+			var message = string.Format(System.Globalization.CultureInfo.CurrentCulture, tpl, Path.GetFileName(filePath));
+			if (await ReportImportProblemAsync(filePath, message, isError: false, IsTextFile(filePath), total).ConfigureAwait(false) &&
+			    await AskColumnMappingAsync(filePath).ConfigureAwait(false) is { } format)
+				await ImportParseFlowAsync(filePath, ctx, index, total, format).ConfigureAwait(false);
+
 			return;
 		}
 

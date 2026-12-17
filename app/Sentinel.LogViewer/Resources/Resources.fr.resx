@@ -154,6 +154,15 @@
   <data name="Import_NoEntries_Format" xml:space="preserve">
     <value>Aucune entrée trouvée dans {0}</value>
   </data>
+  <data name="Import_Hint_MapColumns" xml:space="preserve">
+    <value>Associer les colonnes...</value>
+  </data>
+  <data name="Import_Hint_OpenWith" xml:space="preserve">
+    <value>Ouvrir avec...</value>
+  </data>
+  <data name="Import_Hint_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Rechercher automatiquement les mises à jour</value>
   </data>

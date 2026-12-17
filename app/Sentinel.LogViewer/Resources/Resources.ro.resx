@@ -154,6 +154,15 @@
   <data name="Import_NoEntries_Format" xml:space="preserve">
     <value>Nu s-au găsit intrări în {0}</value>
   </data>
+  <data name="Import_Hint_MapColumns" xml:space="preserve">
+    <value>Mapează coloanele...</value>
+  </data>
+  <data name="Import_Hint_OpenWith" xml:space="preserve">
+    <value>Deschide cu...</value>
+  </data>
+  <data name="Import_Hint_Close" xml:space="preserve">
+    <value>Închide</value>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Caută automat actualizări</value>
   </data>

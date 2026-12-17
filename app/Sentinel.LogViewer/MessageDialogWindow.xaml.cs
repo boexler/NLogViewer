@@ -9,7 +9,9 @@ namespace Sentinel.LogViewer
     /// </summary>
     public partial class MessageDialogWindow : Window
     {
-        public MessageDialogWindow(string message, string? caption, MessageBoxButton buttons, MessageBoxImage image)
+        /// <param name="yesText">Text of the Yes button instead of "Yes"; the same for <paramref name="noText"/> and <paramref name="cancelText"/></param>
+        public MessageDialogWindow(string message, string? caption, MessageBoxButton buttons, MessageBoxImage image,
+            string? yesText = null, string? noText = null, string? cancelText = null)
         {
             InitializeComponent();
             Title = caption ?? ProductNames.Display;
@@ -23,6 +25,10 @@ namespace Sentinel.LogViewer
             OkButton.Visibility = buttons is MessageBoxButton.OK or MessageBoxButton.OKCancel ? Visibility.Visible : Visibility.Collapsed;
             CancelButton.Visibility = buttons is MessageBoxButton.OKCancel or MessageBoxButton.YesNoCancel
                 ? Visibility.Visible : Visibility.Collapsed;
+
+            if (yesText != null) YesButton.Content = yesText;
+            if (noText != null) NoButton.Content = noText;
+            if (cancelText != null) CancelButton.Content = cancelText;
 
             // Escape and the close button give the answer that does nothing.
             Result = buttons switch
@@ -44,9 +50,10 @@ namespace Sentinel.LogViewer
         /// Shows the message on top of the owner, or of the main window, and returns the button that was chosen
         /// </summary>
         public static MessageBoxResult Show(Window? owner, string message, string? caption = null,
-            MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None)
+            MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None,
+            string? yesText = null, string? noText = null, string? cancelText = null)
         {
-            var dialog = new MessageDialogWindow(message, caption, buttons, image);
+            var dialog = new MessageDialogWindow(message, caption, buttons, image, yesText, noText, cancelText);
             owner ??= Application.Current?.MainWindow;
             if (owner is { IsVisible: true })
                 dialog.Owner = owner;
