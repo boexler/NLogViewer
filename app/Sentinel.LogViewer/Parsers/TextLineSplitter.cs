@@ -12,6 +12,9 @@ public static class TextLineSplitter
 	/// <summary>Separator value that stands for "any run of spaces".</summary>
 	public const string SpacesSeparator = "  ";
 
+	/// <summary>Separator value that stands for "the leading [...] or (...) groups of the line are the columns, the rest is the last one".</summary>
+	public const string BracketsSeparator = "[]";
+
 	/// <summary>
 	/// Splits a line into its columns
 	/// </summary>
@@ -25,6 +28,9 @@ public static class TextLineSplitter
 
 		if (separator == SpacesSeparator)
 			return line.Split(' ', count, StringSplitOptions.RemoveEmptyEntries);
+
+		if (separator == BracketsSeparator)
+			return SplitBrackets(line, count);
 
 		if (!quotedFields)
 			return line.Split(separator, count);
@@ -49,6 +55,41 @@ public static class TextLineSplitter
 
 			position = end + separator.Length;
 		}
+	}
+
+	/// <summary>
+	/// Reads the [...] or (...) group that starts at <paramref name="start"/>, after any white space. A group ends with its own
+	/// closing bracket; nested brackets are not supported.
+	/// </summary>
+	/// <param name="field">The text inside the brackets</param>
+	/// <param name="end">The position after the closing bracket</param>
+	public static bool TryReadBracketGroup(string line, int start, out string field, out int end)
+	{
+		field = string.Empty;
+		end = start;
+		while (start < line.Length && char.IsWhiteSpace(line[start]))
+			start++;
+
+		var close = start < line.Length ? line[start] switch { '[' => ']', '(' => ')', _ => '\0' } : '\0';
+		var closing = close == '\0' ? -1 : line.IndexOf(close, start + 1);
+		if (closing < 0)
+			return false;
+
+		field = line[(start + 1)..closing];
+		end = closing + 1;
+		return true;
+	}
+
+	/// <summary>The leading bracket groups, then the rest of the line as the last column</summary>
+	private static string[] SplitBrackets(string line, int count)
+	{
+		var fields = new List<string>();
+		var position = 0;
+		while (fields.Count < count - 1 && TryReadBracketGroup(line, position, out var field, out position))
+			fields.Add(field);
+
+		fields.Add(line[position..]);
+		return fields.ToArray();
 	}
 
 	/// <summary>

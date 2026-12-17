@@ -103,6 +103,18 @@ public class ColumnMappingTests
 	}
 
 	[Fact]
+	public void BracketsSeparator_IsOfferedInTheDialog_AndSplitsTheSampleLineIntoItsGroups()
+	{
+		var detected = new TextFileFormat { Separator = TextLineSplitter.SpacesSeparator };
+		var viewModel = new ColumnMappingViewModel(detected, new List<string> { "[2025-12-18 15:11:48] [INFO] hello" }, "sample.log");
+		Assert.Contains(TextLineSplitter.BracketsSeparator, viewModel.Separators.Values);
+
+		viewModel.Separator = TextLineSplitter.BracketsSeparator;
+
+		Assert.Equal(new[] { "2025-12-18 15:11:48", "INFO", "hello" }, viewModel.Columns.Select(c => c.SampleData));
+	}
+
+	[Fact]
 	public void DateOrder_ComesFromTheDetectedFormat_CanBeChanged_AndIsUsedByTheFinalFormat()
 	{
 		var viewModel = SpaceSeparatedDialog(dateOrder: DateOrder.MonthFirst);

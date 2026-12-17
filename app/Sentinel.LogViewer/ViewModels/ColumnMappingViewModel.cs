@@ -213,7 +213,8 @@ public class ColumnMappingViewModel : INotifyPropertyChanged
 		{ Text("ColumnMapping_Sep_Pipe", "Pipe (|)"), "|" },
 		{ Text("ColumnMapping_Sep_Comma", "Comma (,)"), "," },
 		{ Text("ColumnMapping_Sep_Semicolon", "Semicolon (;)"), ";" },
-		{ Text("ColumnMapping_Sep_Spaces", "Spaces"), TextLineSplitter.SpacesSeparator }
+		{ Text("ColumnMapping_Sep_Spaces", "Spaces"), TextLineSplitter.SpacesSeparator },
+		{ Text("ColumnMapping_Sep_Brackets", "Brackets ([ ] or ( ))"), TextLineSplitter.BracketsSeparator }
 	};
 
 	private string Text(string key, string defaultValue) => _localization?.GetString(key, defaultValue) ?? defaultValue;
