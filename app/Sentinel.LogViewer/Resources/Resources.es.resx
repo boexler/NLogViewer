@@ -850,6 +850,9 @@
   <data name="ColumnMapping_Sep_Spaces" xml:space="preserve">
     <value>Espacios</value>
   </data>
+  <data name="ColumnMapping_Sep_Brackets" xml:space="preserve">
+    <value>Corchetes o paréntesis ([ ] o ( ))</value>
+  </data>
   <data name="ColumnMapping_DateOrder_Auto" xml:space="preserve">
     <value>Automático ({0} en este equipo)</value>
   </data>

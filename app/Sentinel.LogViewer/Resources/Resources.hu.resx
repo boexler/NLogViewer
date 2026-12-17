@@ -850,6 +850,9 @@
   <data name="ColumnMapping_Sep_Spaces" xml:space="preserve">
     <value>Szóközök</value>
   </data>
+  <data name="ColumnMapping_Sep_Brackets" xml:space="preserve">
+    <value>Zárójelek ([ ] vagy ( ))</value>
+  </data>
   <data name="ColumnMapping_DateOrder_Auto" xml:space="preserve">
     <value>Automatikus ({0} ezen a számítógépen)</value>
   </data>

@@ -119,7 +119,7 @@ public class TextFileFormatDetector
 			return string.Empty;
 
 		// Test different separators
-		var separators = new[]
+		var separators = new List<(string, string)>
 		{
 			(" | ", "Pipe with spaces"),
 			("|", "Pipe"),
@@ -128,6 +128,14 @@ public class TextFileFormatDetector
 			(";", "Semicolon"),
 			("  ", "Multiple spaces")
 		};
+
+		// A tie goes to the first. Brackets are last, so that they only win when they fit the lines better; with a timestamp in
+		// brackets the other separators cannot read the timestamp, so they are first.
+		var brackets = (TextLineSplitter.BracketsSeparator, "Brackets");
+		if (dataLines.Count(StartsWithBracketTimestamp) >= dataLines.Count * 0.7)
+			separators.Insert(0, brackets);
+		else
+			separators.Add(brackets);
 
 		var bestSeparator = string.Empty;
 		var bestScore = 0;
@@ -168,10 +176,12 @@ public class TextFileFormatDetector
 	private bool HasTimestamp(string line) =>
 		_timestampRegex.IsMatch(line) || TimestampParser.TryMatchAtStart(line.TrimStart(), out _);
 
-	private bool StartsWithTimestamp(string line)
-	{
-		return TimestampParser.TryMatchAtStart(line, out _);
-	}
+	private bool StartsWithTimestamp(string line) =>
+		TimestampParser.TryMatchAtStart(line, out _) || StartsWithBracketTimestamp(line);
+
+	private static bool StartsWithBracketTimestamp(string line) =>
+		TextLineSplitter.TryReadBracketGroup(line, 0, out var group, out _) &&
+		TimestampParser.TryParse(group, DateOrder.Auto, null, out var parsed) && parsed.HasDate && parsed.HasTime;
 
 	/// <summary>
 	/// Detects whether fields are wrapped in double quotes (CSV style)
@@ -244,6 +254,10 @@ public class TextFileFormatDetector
 			columnSamples.Add(columnData);
 		}
 
+		// With brackets the message is by construction what follows the groups: the last column.
+		if (separator == TextLineSplitter.BracketsSeparator)
+			mapping.MessageColumn = columnCount - 1;
+
 		// Find timestamp column: the first columns that together are a date and a time. The longest such run wins,
 		// so that "2025-12-18 15:11:48 PM" is not cut off after the time, and a time alone is the last resort.
 		var rows = sampleLines.Select(line => TextLineSplitter.Split(line, separator)).ToList();
@@ -278,7 +292,7 @@ public class TextFileFormatDetector
 		// Find level column
 		for (int col = 0; col < columnSamples.Count; col++)
 		{
-			if (IsTimestampColumn(mapping, col))
+			if (IsTimestampColumn(mapping, col) || col == mapping.MessageColumn)
 				continue;
 
 			var levelMatches = columnSamples[col].Count(sample =>
@@ -294,7 +308,7 @@ public class TextFileFormatDetector
 		// Find logger column (typically contains dots, namespaces, longer strings)
 		for (int col = 0; col < columnSamples.Count; col++)
 		{
-			if (IsTimestampColumn(mapping, col) || col == mapping.LevelColumn)
+			if (IsTimestampColumn(mapping, col) || col == mapping.LevelColumn || col == mapping.MessageColumn)
 				continue;
 
 			var loggerMatches = columnSamples[col].Count(sample =>

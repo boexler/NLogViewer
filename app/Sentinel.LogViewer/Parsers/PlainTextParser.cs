@@ -235,6 +235,15 @@ public class PlainTextParser : IDisposable
 			if (parts.Length == 0)
 				return null;
 
+			// With brackets the last part is the rest of the line. When the line has fewer groups than the format, that rest is
+			// its message, and the columns it does not have stay empty.
+			string? restAsMessage = null;
+			if (format.Separator == TextLineSplitter.BracketsSeparator && format.ColumnMapping.MessageColumn >= parts.Length)
+			{
+				restAsMessage = parts[^1].Trim();
+				parts = parts[..^1];
+			}
+
 			// Extract timestamp
 			var timestamp = DateTime.Now;
 			var timestampText = GetTimestampText(parts, format.ColumnMapping);
@@ -269,8 +278,8 @@ public class PlainTextParser : IDisposable
 			}
 			else
 			{
-				// If no message column mapped, use the entire line
-				message = line;
+				// The line has no message column: the rest after its groups (brackets), otherwise the entire line
+				message = restAsMessage ?? line;
 			}
 
 			return new LogEntry(level, loggerName, message)
