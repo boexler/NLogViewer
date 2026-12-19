@@ -52,6 +52,25 @@ public class PlainTextParserColumnsTests
 	}
 
 	[Fact]
+	public void BracketFormat_ALineWithFewerGroups_TakesTheRestAsMessage_AndLeavesTheMissingColumnsEmpty()
+	{
+		var format = new TextFileFormat
+		{
+			Separator = TextLineSplitter.BracketsSeparator,
+			ColumnCount = 4,
+			ColumnMapping = new ColumnMapping { TimestampColumn = 0, LoggerColumn = 1, LevelColumn = 2, MessageColumn = 3 }
+		};
+		var lines = new[] { "[2025-12-18 15:11:48] [Init] [ERROR] failed", "[2025-12-18 15:11:49] [Init] started" };
+
+		var entries = new PlainTextParser().Parse(lines, format);
+
+		Assert.Equal(2, entries.Count);
+		Assert.Equal((LogEntryLevel.Error, "Init", "failed"), (entries[0].Level, entries[0].LoggerName, entries[0].Message));
+		Assert.Equal((LogEntryLevel.Info, "Init", "started"), (entries[1].Level, entries[1].LoggerName, entries[1].Message));
+		Assert.Equal(new[] { PlainTextParser.FileLinePropertyName }, entries[1].Properties.Keys);
+	}
+
+	[Fact]
 	public void AFileWithoutExtraColumns_HasNoProperties_ButTheLineNumber()
 	{
 		var format = new TextFileFormat

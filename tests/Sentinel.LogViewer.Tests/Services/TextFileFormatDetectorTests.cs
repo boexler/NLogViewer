@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Sentinel.LogViewer.Core;
 using Sentinel.LogViewer.Models;
+using Sentinel.LogViewer.Parsers;
 using Sentinel.LogViewer.Services;
 using Xunit;
 
@@ -58,6 +60,63 @@ public class TextFileFormatDetectorTests : IDisposable
 		Assert.NotNull(format);
 		Assert.Equal(" | ", format.Separator);
 		Assert.False(format.QuotedFields);
+	}
+
+	private static readonly string[] BracketEntries =
+	{
+		"[2025-01-31T10:15:00Z] [Start    ] [INFO] Service started",
+		"[2025-01-31T10:15:01Z] [Load     ] [WARN] Config missing: using defaults.",
+		"[2025-01-31T10:15:02Z] [Init     ] [INFO] [not a group] stays in the message",
+		"    at Some.Stack.Frame()",
+		"[2025-01-31T10:15:03Z] [Stop     ] [ERROR] Service stopped"
+	};
+
+	[Fact]
+	public void DetectFormat_ColumnsInBrackets_MapsThemAndTakesTheRestAsMessage()
+	{
+		var format = Detect(Enumerable.Repeat(BracketEntries, 4).SelectMany(lines => lines));
+
+		Assert.NotNull(format);
+		Assert.Equal(TextLineSplitter.BracketsSeparator, format.Separator);
+		Assert.Equal(4, format.ColumnCount);
+		Assert.Equal(0, format.ColumnMapping.TimestampColumn);
+		Assert.Equal(2, format.ColumnMapping.LevelColumn);
+		Assert.Equal(3, format.ColumnMapping.MessageColumn);
+	}
+
+	[Fact]
+	public void DetectedBracketFormat_ParsesTheEntriesWithTheirContinuationLines()
+	{
+		var format = Detect(Enumerable.Repeat(BracketEntries, 4).SelectMany(lines => lines));
+
+		var entries = new PlainTextParser().Parse(File.ReadAllLines(_file), format);
+
+		Assert.Equal(16, entries.Count);
+		Assert.Equal(LogEntryLevel.Warn, entries[1].Level);
+		Assert.Equal("Service started", entries[0].Message);
+		Assert.StartsWith("[not a group] stays in the message", entries[2].Message);
+		Assert.Contains("Some.Stack.Frame()", entries[2].Message);
+	}
+
+	[Fact]
+	public void DetectFormat_OnlyTheTimestampInBrackets_DoesNotMapTheMessageColumnAsLevel()
+	{
+		// Every line has the same number of words, so that splitting at spaces fits as well as the brackets do.
+		var format = Detect(Enumerable.Repeat("[2025-01-31 10:15:00] ERROR Disk is full", 10));
+
+		Assert.NotNull(format);
+		Assert.Equal(TextLineSplitter.BracketsSeparator, format.Separator);
+		Assert.Equal(0, format.ColumnMapping.TimestampColumn);
+		Assert.Equal(1, format.ColumnMapping.MessageColumn);
+		Assert.Equal(-1, format.ColumnMapping.LevelColumn);
+	}
+
+	[Fact]
+	public void DetectFormat_LinesThatMerelyStartWithABracket_AreNoBracketFormat()
+	{
+		var format = Detect(Enumerable.Range(1, 10).Select(i => $"[{i}] one;two;three;four {i}"));
+
+		Assert.NotEqual(TextLineSplitter.BracketsSeparator, format?.Separator);
 	}
 
 	[Fact]
